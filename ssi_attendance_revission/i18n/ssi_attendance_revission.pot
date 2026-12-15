@@ -418,6 +418,13 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__note
+msgid ""
+"Free-form note attached to the document, used for any additional remarks or "
+"information related to the transaction."
+msgstr ""
+
+#. module: ssi_attendance_revission
 #: model_terms:ir.ui.view,arch_db:ssi_attendance_revission.attendance_revision_type_view_search
 msgid "Group By"
 msgstr ""
@@ -708,6 +715,16 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_end
 msgid ""
 "Original check-out datetime from the attendance schedule before revision."
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__company_partner_id
+msgid ""
+"Partner (res.partner) linked to the document's company\n"
+"\n"
+"* Automatically follows 'company_id.partner_id'.\n"
+"* Used for reporting/printing documents that require the company-level\n"
+"  partner instead of the responsible user's partner."
 msgstr ""
 
 #. module: ssi_attendance_revission
@@ -1022,4 +1039,14 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_reason__website_message_ids
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_type__website_message_ids
 msgid "Website communication history"
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__state
+msgid ""
+"Workflow status of the document\n"
+"\n"
+"* 'draft' is the only base state provided by this mixin.\n"
+"* Other states (e.g. confirmed, done, cancel) are added by derivative mixin\n"
+"  modules (such as confirm/done/cancel mixins) via 'selection_add'."
 msgstr ""
