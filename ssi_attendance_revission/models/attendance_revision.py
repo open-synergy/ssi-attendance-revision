@@ -4,7 +4,8 @@
 
 import datetime
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -203,6 +204,16 @@ class AttendanceRevision(models.Model):
             "corrected check-in/check-out times."
         ),
     )
+    done_detail_watermark = fields.Integer(
+        string="Done Detail Watermark",
+        readonly=True,
+        copy=False,
+        help=(
+            "Highest revision detail line ID that existed when this document "
+            "was finished. A revision holding an older line of the same "
+            "schedule is stale and cannot be finished."
+        ),
+    )
 
     @api.model
     def _get_policy_field(self):
@@ -227,6 +238,62 @@ class AttendanceRevision(models.Model):
     @api.onchange("type_id")
     def onchange_reason_id(self):
         self.reason_id = False
+
+    def _prepare_done_data(self):
+        """Add the detail watermark to the values written on done.
+
+        The watermark is the highest ``attendance_revision.detail`` ID of
+        the whole table. IDs are used instead of timestamps because records
+        created in one transaction share the same creation time.
+
+        :return: dict of ``attendance_revision`` values
+        """
+        result = super()._prepare_done_data()
+        last_detail = (
+            self.env["attendance_revision.detail"]
+            .sudo()
+            .search([], order="id desc", limit=1)
+        )
+        result["done_detail_watermark"] = last_detail.id
+        return result
+
+    @ssi_decorator.pre_done_check()
+    def _check_no_newer_revision_done(self):
+        """Refuse to finish a revision whose lines are stale.
+
+        A line is stale when another revision of the same schedule was
+        finished after that line had been loaded.
+
+        :raises UserError: when such a revision exists
+        """
+        self.ensure_one()
+        Detail = self.env["attendance_revision.detail"].sudo()
+        for detail in self.detail_ids:
+            criteria = [
+                ("attendance_schedule_id", "=", detail.attendance_schedule_id.id),
+                ("attendance_revision_id", "!=", self.id),
+                ("attendance_revision_id.state", "=", "done"),
+                (
+                    "attendance_revision_id.done_detail_watermark",
+                    ">=",
+                    detail.id,
+                ),
+            ]
+            newer = Detail.search(criteria, limit=1)
+            if newer:
+                error_message = (
+                    _(
+                        """
+Context: Finish attendance revision
+Database ID: %s
+Problem: Revision %s was finished after this schedule was loaded
+Solution: Reload the schedule (Reload Schedule) and re-enter the \
+corrections, then approve again
+"""
+                    )
+                    % (self.id, newer.attendance_revision_id.display_name)
+                )
+                raise UserError(error_message)
 
     def action_reload_schedule(self):
         """Rebuild ``detail_ids`` from ``timesheet_id``'s schedule lines.
@@ -254,6 +321,9 @@ class AttendanceRevision(models.Model):
     def _prepare_detail_data(self, schedule):
         """Build the ``attendance_revision.detail`` values for ``schedule``.
 
+        ``original_date_start`` and ``original_date_end`` snapshot the
+        schedule's real datetimes before this revision changes them.
+
         Extension point: override to change which fields are copied from
         the source ``hr.timesheet_attendance_schedule`` when
         ``action_reload_schedule`` (re)builds ``detail_ids``.
@@ -265,6 +335,8 @@ class AttendanceRevision(models.Model):
         return {
             "attendance_revision_id": self.id,
             "attendance_schedule_id": schedule.id,
+            "original_date_start": schedule.real_date_start,
+            "original_date_end": schedule.real_date_end,
             "actual_date_start": schedule.real_date_start,
             "actual_date_end": schedule.real_date_end,
         }

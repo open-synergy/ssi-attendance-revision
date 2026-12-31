@@ -330,3 +330,362 @@ scenarios:
         save_as: "slots"
         limit: 1
         expect_count: 1
+
+  - name: "Attendance Revision - Original datetimes are a snapshot"
+    steps:
+      - step: "Create employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "employee"
+        values:
+          name: "Test Employee Snapshot"
+
+      - step: "Create hr.timesheet in draft"
+        action: "create"
+        model: "hr.timesheet"
+        save_as: "timesheet"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: "2024-01-01"
+          date_end: "2024-01-07"
+          working_schedule_id: "REF: resource.resource_calendar_std"
+
+      - step: "Open the timesheet"
+        action: "call"
+        target: "timesheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Create the schedules"
+        action: "call"
+        target: "timesheet"
+        method: "action_compute_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Create attendance revision type"
+        action: "create"
+        model: "attendance_revision_type"
+        save_as: "revision_type"
+        values:
+          name: "Test Type SNAP1"
+          code: "TTSNAP1"
+          reason_selection_method: "domain"
+          reason_domain: "[]"
+
+      - step: "Create revision A"
+        action: "create"
+        model: "attendance_revision"
+        save_as: "revision_a"
+        values:
+          employee_id: "REC: employee.id"
+          type_id: "REC: revision_type.id"
+          timesheet_id: "REC: timesheet.id"
+          date: "2024-01-03"
+
+      - step: "Load the schedule into revision A"
+        action: "call"
+        target: "revision_a"
+        method: "action_reload_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Find one line of revision A"
+        action: "search"
+        model: "attendance_revision.detail"
+        domain:
+          - ["attendance_revision_id", "=", "REC: revision_a.id"]
+        save_as: "line_a"
+        limit: 1
+        expect_count: 1
+
+      - step: "Correct the actual datetimes of the line"
+        action: "write"
+        target: "line_a"
+        values:
+          actual_date_start: "2024-01-01 01:00:00"
+          actual_date_end: "2024-01-01 05:00:00"
+
+      - step: "Confirm revision A"
+        action: "call"
+        target: "revision_a"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision A waits for approval"
+        action: "assert"
+        target: "revision_a"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve revision A"
+        action: "call"
+        target: "revision_a"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision A is done"
+        action: "assert"
+        target: "revision_a"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          done_detail_watermark:
+            type: "value"
+            operator: "is_truthy"
+
+      - step: "Assert the original datetimes stay as before the revision"
+        action: "assert"
+        target: "line_a"
+        refresh: true
+        asserts:
+          original_date_start:
+            type: "value"
+            operator: "is_falsy"
+          original_date_end:
+            type: "value"
+            operator: "is_falsy"
+          attendance_schedule_id.real_date_start:
+            type: "value"
+            operator: "is_truthy"
+
+  - name: "Attendance Revision - A stale revision cannot be finished"
+    steps:
+      - step: "Create employee"
+        action: "create"
+        model: "hr.employee"
+        save_as: "employee"
+        values:
+          name: "Test Employee Stale"
+
+      - step: "Create hr.timesheet in draft"
+        action: "create"
+        model: "hr.timesheet"
+        save_as: "timesheet"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: "2024-01-01"
+          date_end: "2024-01-07"
+          working_schedule_id: "REF: resource.resource_calendar_std"
+
+      - step: "Open the timesheet"
+        action: "call"
+        target: "timesheet"
+        method: "action_open"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Create the schedules"
+        action: "call"
+        target: "timesheet"
+        method: "action_compute_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Create attendance revision type"
+        action: "create"
+        model: "attendance_revision_type"
+        save_as: "revision_type"
+        values:
+          name: "Test Type STAL1"
+          code: "TTSTAL1"
+          reason_selection_method: "domain"
+          reason_domain: "[]"
+
+      - step: "Create revision A"
+        action: "create"
+        model: "attendance_revision"
+        save_as: "revision_a"
+        values:
+          employee_id: "REC: employee.id"
+          type_id: "REC: revision_type.id"
+          timesheet_id: "REC: timesheet.id"
+          date: "2024-01-03"
+
+      - step: "Load the schedule into revision A"
+        action: "call"
+        target: "revision_a"
+        method: "action_reload_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Create revision B"
+        action: "create"
+        model: "attendance_revision"
+        save_as: "revision_b"
+        values:
+          employee_id: "REC: employee.id"
+          type_id: "REC: revision_type.id"
+          timesheet_id: "REC: timesheet.id"
+          date: "2024-01-03"
+
+      - step: "Load the schedule into revision B"
+        action: "call"
+        target: "revision_b"
+        method: "action_reload_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Confirm revision B"
+        action: "call"
+        target: "revision_b"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision B waits for approval"
+        action: "assert"
+        target: "revision_b"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve revision B"
+        action: "call"
+        target: "revision_b"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision B is done"
+        action: "assert"
+        target: "revision_b"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          done_detail_watermark:
+            type: "value"
+            operator: "is_truthy"
+
+      - step: "Confirm the stale revision A"
+        action: "call"
+        target: "revision_a"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision A waits for approval"
+        action: "assert"
+        target: "revision_a"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approving the stale revision A is refused"
+        action: "call"
+        target: "revision_a"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+        expect_error:
+          type: "UserError"
+          message_contains: "was finished after this schedule was loaded"
+
+      - step: "Assert revision A is still in confirm state"
+        action: "assert"
+        target: "revision_a"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Create revision C"
+        action: "create"
+        model: "attendance_revision"
+        save_as: "revision_c"
+        values:
+          employee_id: "REC: employee.id"
+          type_id: "REC: revision_type.id"
+          timesheet_id: "REC: timesheet.id"
+          date: "2024-01-03"
+
+      - step: "Load the schedule into revision C"
+        action: "call"
+        target: "revision_c"
+        method: "action_reload_schedule"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Confirm revision C"
+        action: "call"
+        target: "revision_c"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision C waits for approval"
+        action: "assert"
+        target: "revision_c"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve revision C"
+        action: "call"
+        target: "revision_c"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+
+      - step: "Assert revision C is done"
+        action: "assert"
+        target: "revision_c"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+          done_detail_watermark:
+            type: "value"
+            operator: "is_truthy"
+
+      - step: "Find one line of revision C"
+        action: "search"
+        model: "attendance_revision.detail"
+        domain:
+          - ["attendance_revision_id", "=", "REC: revision_c.id"]
+        save_as: "line_c"
+        limit: 1
+        expect_count: 1
+
+      - step: "Assert revision C is the latest revision of the schedule"
+        action: "assert"
+        target: "line_c"
+        refresh: true
+        asserts:
+          attendance_schedule_id.latest_revision_id:
+            type: "m2o"
+            expected: "REC: revision_c"

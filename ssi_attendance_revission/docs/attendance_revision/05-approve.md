@@ -1,6 +1,6 @@
 # Approve Attendance Revision
 
-> **Module:** ssi_attendance_revission
+> **Module:** `ssi_attendance_revission`
 >
 > **Model:** `attendance_revision`
 >
@@ -15,6 +15,9 @@
 ## Pre-Condition
 
 - **Record:** Status is **Waiting for Approval**.
+- **Record:** No other revision of the same attendance schedule was finished after the
+  lines of this document were loaded; otherwise **Approve** is refused and the schedule
+  has to be reloaded on the document.
 - **Config:** An active `policy.template` grants `approve_ok` to the actor — computed
   dynamically: the user must be registered as an approver on the currently pending
   approval level (see the _Standard_ `policy.template`).
