@@ -8,12 +8,25 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-12-15 00:00+0000\n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-attendance-"
+"revision-14/ssi_attendance_revission/id/>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: ssi_attendance_revission
+#: code:addons/ssi_attendance_revission/models/attendance_revision.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Finish attendance revision\n"
+"Database ID: %s\n"
+"Problem: Revision %s was finished after this schedule was loaded\n"
+"Solution: Reload the schedule (Reload Schedule) and re-enter the "
+"corrections, then approve again\n"
+msgstr ""
 
 #. module: ssi_attendance_revission
 #: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision_detail__attendance_revision_id
@@ -383,6 +396,11 @@ msgid "Domain"
 msgstr "Domain"
 
 #. module: ssi_attendance_revission
+#: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision__done_detail_watermark
+msgid "Done Detail Watermark"
+msgstr ""
+
+#. module: ssi_attendance_revission
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__done_ok
 msgid ""
 "Done policy\n"
@@ -454,6 +472,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ssi_attendance_revission.attendance_revision_type_view_search
 msgid "Group By"
 msgstr "Kelompokkan Berdasarkan"
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__done_detail_watermark
+msgid ""
+"Highest revision detail line ID that existed when this document was "
+"finished. A revision holding an older line of the same schedule is stale and "
+"cannot be finished."
+msgstr ""
 
 #. module: ssi_attendance_revission
 #: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision__id
@@ -755,18 +781,6 @@ msgid "Original Date Start"
 msgstr "Tanggal Mulai Asli"
 
 #. module: ssi_attendance_revission
-#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_start
-msgid ""
-"Original check-in datetime from the attendance schedule before revision."
-msgstr "Tanggal dan waktu masuk asli dari jadwal absensi sebelum revisi."
-
-#. module: ssi_attendance_revission
-#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_end
-msgid ""
-"Original check-out datetime from the attendance schedule before revision."
-msgstr "Tanggal dan waktu keluar asli dari jadwal absensi sebelum revisi."
-
-#. module: ssi_attendance_revission
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__company_partner_id
 msgid ""
 "Partner (res.partner) linked to the document's company\n"
@@ -960,6 +974,20 @@ msgid "Schedule Date Start from the attendance schedule before revision."
 msgstr "Tanggal mulai jadwal dari jadwal absensi sebelum revisi."
 
 #. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_start
+msgid ""
+"Snapshot of the schedule's real check-in datetime taken when this line was "
+"loaded, before this revision."
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_end
+msgid ""
+"Snapshot of the schedule's real check-out datetime taken when this line was "
+"loaded, before this revision."
+msgstr ""
+
+#. module: ssi_attendance_revission
 #: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision__state
 msgid "State"
 msgstr "Status"
@@ -1151,3 +1179,11 @@ msgstr ""
 "* 'draft' adalah satu-satunya status dasar yang disediakan mixin ini.\n"
 "* Status lain (mis. confirmed, done, cancel) ditambahkan oleh modul mixin\n"
 "  turunan (seperti mixin confirm/done/cancel) melalui 'selection_add'."
+
+#~ msgid ""
+#~ "Original check-in datetime from the attendance schedule before revision."
+#~ msgstr "Tanggal dan waktu masuk asli dari jadwal absensi sebelum revisi."
+
+#~ msgid ""
+#~ "Original check-out datetime from the attendance schedule before revision."
+#~ msgstr "Tanggal dan waktu keluar asli dari jadwal absensi sebelum revisi."
