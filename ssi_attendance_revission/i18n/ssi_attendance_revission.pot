@@ -14,6 +14,17 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: ssi_attendance_revission
+#: code:addons/ssi_attendance_revission/models/attendance_revision.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Finish attendance revision\n"
+"Database ID: %s\n"
+"Problem: Revision %s was finished after this schedule was loaded\n"
+"Solution: Reload the schedule (Reload Schedule) and re-enter the corrections, then approve again\n"
+msgstr ""
+
+#. module: ssi_attendance_revission
 #: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision_detail__attendance_revision_id
 msgid "# Attendance Revision"
 msgstr ""
@@ -364,6 +375,11 @@ msgid "Domain"
 msgstr ""
 
 #. module: ssi_attendance_revission
+#: model:ir.model.fields,field_description:ssi_attendance_revission.field_attendance_revision__done_detail_watermark
+msgid "Done Detail Watermark"
+msgstr ""
+
+#. module: ssi_attendance_revission
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__done_ok
 msgid ""
 "Done policy\n"
@@ -427,6 +443,14 @@ msgstr ""
 #. module: ssi_attendance_revission
 #: model_terms:ir.ui.view,arch_db:ssi_attendance_revission.attendance_revision_type_view_search
 msgid "Group By"
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__done_detail_watermark
+msgid ""
+"Highest revision detail line ID that existed when this document was "
+"finished. A revision holding an older line of the same schedule is stale and"
+" cannot be finished."
 msgstr ""
 
 #. module: ssi_attendance_revission
@@ -706,18 +730,6 @@ msgid "Original Date Start"
 msgstr ""
 
 #. module: ssi_attendance_revission
-#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_start
-msgid ""
-"Original check-in datetime from the attendance schedule before revision."
-msgstr ""
-
-#. module: ssi_attendance_revission
-#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_end
-msgid ""
-"Original check-out datetime from the attendance schedule before revision."
-msgstr ""
-
-#. module: ssi_attendance_revission
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision__company_partner_id
 msgid ""
 "Partner (res.partner) linked to the document's company\n"
@@ -886,6 +898,20 @@ msgstr ""
 #. module: ssi_attendance_revission
 #: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__schedule_date_start
 msgid "Schedule Date Start from the attendance schedule before revision."
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_start
+msgid ""
+"Snapshot of the schedule's real check-in datetime taken when this line was "
+"loaded, before this revision."
+msgstr ""
+
+#. module: ssi_attendance_revission
+#: model:ir.model.fields,help:ssi_attendance_revission.field_attendance_revision_detail__original_date_end
+msgid ""
+"Snapshot of the schedule's real check-out datetime taken when this line was "
+"loaded, before this revision."
 msgstr ""
 
 #. module: ssi_attendance_revission
