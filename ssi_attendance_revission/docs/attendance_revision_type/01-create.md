@@ -1,6 +1,6 @@
 # Create Attendance Revision Type
 
-> **Module:** ssi_attendance_revission
+> **Module:** `ssi_attendance_revission`
 >
 > **Model:** `attendance_revision_type`
 >

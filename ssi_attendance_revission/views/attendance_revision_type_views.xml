@@ -68,10 +68,6 @@
                         <group name="reason_config_1" colspan="4" col="2">
                             <field name="reason_selection_method" />
                             <field
-                                    name="reason_ids"
-                                    attrs="{'invisible':[('reason_selection_method','!=','manual')]}"
-                                />
-                            <field
                                     name="reason_domain"
                                     widget="domain"
                                     options="{'model': 'attendance_revision_reason', 'in_dialog': True}"
@@ -83,6 +79,10 @@
                                     attrs="{'invisible':[('reason_selection_method','!=','code')]}"
                                 />
                         </group>
+                        <field
+                                name="reason_ids"
+                                attrs="{'invisible':[('reason_selection_method','!=','manual')]}"
+                            />
                     </page>
                 </notebook>
             </xpath>

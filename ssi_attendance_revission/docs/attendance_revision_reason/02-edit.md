@@ -1,6 +1,6 @@
 # Edit Attendance Revision Reason
 
-> **Module:** ssi_attendance_revission
+> **Module:** `ssi_attendance_revission`
 >
 > **Model:** `attendance_revision_reason`
 >
