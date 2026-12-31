@@ -1,6 +1,6 @@
 # Approve Attendance Revision
 
-> **Module:** ssi_attendance_revission_documenso_signing
+> **Module:** `ssi_attendance_revission_documenso_signing`
 >
 > **Extends:** ssi_attendance_revission — model `attendance_revision`, aksi `05-approve`
 
